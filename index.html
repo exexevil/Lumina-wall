@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumina Wall — Glassmorphism Android Wallpaper App</title>
+  <meta
+    name="description"
+    content="Lumina Wall is a Glassmorphism Android wallpaper selector featuring automatic MediaStore local photo sync, curated online wallpapers, real-time blur customization, and on-device privacy."
+  />
+  <meta name="theme-color" content="#090C12" />
+  <meta property="og:title" content="Lumina Wall — Glassmorphism Android Wallpaper App" />
+  <meta
+    property="og:description"
+    content="Discover curated online photography, sync your local gallery via MediaStore, and customize wallpapers with real-time blur on Android."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://exexevil.github.io/Lumina-wall/" />
+  <meta property="og:image" content="https://exexevil.github.io/Lumina-wall/assets/lumina-logo.webp" />
+  <link rel="canonical" href="https://exexevil.github.io/Lumina-wall/" />
+  <link rel="icon" type="image/png" href="assets/lumina-favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Subtle Ambient Light Orbs (CSS-only, GPU-composited) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-cyan"></div>
+    <div class="ambient-orb orb-indigo"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Sticky Glass Navigation -->
+  <header class="site-header" id="top-nav">
+    <div class="container nav-inner">
+      <a href="#home" class="brand" aria-label="Lumina Wall Home">
+        <img
+          src="assets/lumina-logo.webp"
+          alt="Lumina Wall logo"
+          class="brand-logo"
+          width="38"
+          height="38"
+          decoding="async"
+        />
+        <span class="brand-text">
+          <span class="brand-name">Lumina Wall</span>
+          <span class="brand-sub">Android Wallpaper Studio</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#home" class="nav-link">Home</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#screenshots" class="nav-link">Screenshots</a>
+        <a href="#whats-new" class="nav-link">What's New</a>
+        <a href="#download" class="nav-link">Download</a>
+        <a
+          href="https://github.com/exexevil/Lumina-wall"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-link nav-github"
+        >
+          <span>GitHub</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7" />
+            <path d="M7 7h10v10" />
+          </svg>
+        </a>
+      </nav>
+
+      <div class="nav-actions">
+        <a
+          href="https://github.com/exexevil/Lumina-wall/releases/download/v.01/WallpaperApp-v1.0.apk"
+          class="btn btn-sm btn-primary nav-cta js-apk-download"
+        >
+          Get APK
+        </a>
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Toggle navigation menu"
+        >
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="#home" class="mobile-link">Home</a>
+      <a href="#features" class="mobile-link">Features</a>
+      <a href="#screenshots" class="mobile-link">Screenshots</a>
+      <a href="#whats-new" class="mobile-link">What's New</a>
+      <a href="#download" class="mobile-link">Download</a>
+      <a
+        href="https://github.com/exexevil/Lumina-wall"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mobile-link"
+      >
+        GitHub Repository
+      </a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero section" id="home">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="pill-badge">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="hero-version-pill">Latest Verified Release: v.01 (v1.0) • v1.1.0 Ready in Source</span>
+          </div>
+
+          <div class="hero-brand-lockup">
+            <img
+              src="assets/lumina-logo.webp"
+              alt="Lumina Wall emblem"
+              class="hero-emblem"
+              width="64"
+              height="64"
+              fetchpriority="high"
+            />
+            <div>
+              <span class="eyebrow">Glassmorphism Wallpaper Engine</span>
+              <p class="hero-mini-tagline">Discover. Customize. Experience.</p>
+            </div>
+          </div>
+
+          <h1 class="hero-title">
+            Refined Glassmorphism<br />
+            <span class="text-gradient">Wallpapers for Android</span>
+          </h1>
+
+          <p class="hero-description">
+            Browse curated high-resolution photography, automatically synchronize your local photo
+            library via Android MediaStore, sculpt depth with a dedicated real-time blur studio, and
+            apply crisp wallpapers to Home or Lock screens—all while keeping personal photos 100%
+            on-device.
+          </p>
+
+          <div class="hero-cta-group">
+            <a
+              href="https://github.com/exexevil/Lumina-wall/releases/download/v.01/WallpaperApp-v1.0.apk"
+              class="btn btn-primary btn-lg js-apk-download"
+              id="hero-download-btn"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Download APK</span>
+            </a>
+
+            <a href="#features" class="btn btn-glass btn-lg">
+              <span>Explore Features</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </a>
+          </div>
+
+          <ul class="hero-specs" aria-label="App specifications">
+            <li class="spec-chip">
+              <strong>Android 7.0+</strong>
+              <span>API 24 – 36</span>
+            </li>
+            <li class="spec-chip">
+              <strong>Kotlin + Compose</strong>
+              <span>Material 3 UI</span>
+            </li>
+            <li class="spec-chip">
+              <strong>GPU RenderEffect</strong>
+              <span>+ StackBlur Engine</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Hero Android Device Mockup -->
+        <div class="hero-visual reveal">
+          <div class="phone-stage">
+            <div class="floating-badge float-top" aria-hidden="true">
+              <span class="badge-dot cyan"></span>
+              <span>MediaStore Live Sync</span>
+            </div>
+
+            <div class="phone-frame">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <img
+                id="hero-phone-img"
+                src="assets/screenshots/online-gallery.webp"
+                alt="Lumina Wall Android app Curated Online Gallery screen"
+                width="540"
+                height="1200"
+                class="phone-screen"
+                fetchpriority="high"
+              />
+            </div>
+
+            <div class="floating-badge float-bottom" aria-hidden="true">
+              <span class="badge-dot indigo"></span>
+              <span>On-Device Privacy</span>
+            </div>
+          </div>
+
+          <div class="hero-screen-switcher" role="tablist" aria-label="Switch preview screenshot">
+            <button
+              type="button"
+              class="switch-pill is-active"
+              role="tab"
+              aria-selected="true"
+              data-screen="assets/screenshots/online-gallery.webp"
+              data-alt="Lumina Wall Curated Online Gallery Android screenshot"
+            >
+              Online Gallery
+            </button>
+            <button
+              type="button"
+              class="switch-pill"
+              role="tab"
+              aria-selected="false"
+              data-screen="assets/screenshots/local-gallery.webp"
+              data-alt="Lumina Wall Local Photo Gallery Android screenshot"
+            >
+              Local Sync
+            </button>
+            <button
+              type="button"
+              class="switch-pill"
+              role="tab"
+              aria-selected="false"
+              data-screen="assets/screenshots/settings-theme.webp"
+              data-alt="Lumina Wall Glassmorphism Settings Android screenshot"
+            >
+              Settings
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- App Showcase Section -->
+    <section class="section" id="screenshots">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">App Showcase</span>
+          <h2 class="section-title">Designed for Clarity, Depth, and Speed</h2>
+          <p class="section-subtitle">
+            Explore real device captures from Lumina Wall alongside an interactive web studio
+            demonstrating its Blur Editor, Favorites, and Theme engine.
+          </p>
+        </div>
+
+        <!-- 3 Real Device Screenshots -->
+        <div class="showcase-grid">
+          <article class="glass-card showcase-card reveal">
+            <div class="showcase-badge-row">
+              <span class="chip-tag">Device Screenshot</span>
+              <span class="chip-meta">Two-Column Grid</span>
+            </div>
+            <button
+              type="button"
+              class="showcase-media-btn js-lightbox-trigger"
+              data-src="assets/screenshots/online-gallery.webp"
+              data-caption="Online Wallpaper Gallery — Two-column glassmorphism cards with photographer attribution, favorites toggle, and floating navigation bar."
+              aria-label="Inspect Online Wallpaper Gallery screenshot"
+            >
+              <img
+                src="assets/screenshots/online-gallery.webp"
+                alt="Lumina Wall Online Wallpaper Gallery screen"
+                width="540"
+                height="1200"
+                loading="lazy"
+                decoding="async"
+                class="showcase-img"
+              />
+              <span class="zoom-hint">Tap to inspect</span>
+            </button>
+            <div class="showcase-body">
+              <h3>Online Wallpaper Gallery</h3>
+              <p>
+                Discover high-resolution photography in an adaptive two-column grid with Coil caching,
+                favorite quick-toggles, and attribution labels.
+              </p>
+            </div>
+          </article>
+
+          <article class="glass-card showcase-card reveal">
+            <div class="showcase-badge-row">
+              <span class="chip-tag">Device Screenshot</span>
+              <span class="chip-meta">MediaStore + Picker</span>
+            </div>
+            <button
+              type="button"
+              class="showcase-media-btn js-lightbox-trigger"
+              data-src="assets/screenshots/local-gallery.webp"
+              data-caption="Local Wallpaper Gallery — Automatic MediaStore synchronization, Android Photo Picker integration, and scroll-preserving grid."
+              aria-label="Inspect Local Wallpaper Gallery screenshot"
+            >
+              <img
+                src="assets/screenshots/local-gallery.webp"
+                alt="Lumina Wall Local Wallpaper Gallery screen"
+                width="540"
+                height="1200"
+                loading="lazy"
+                decoding="async"
+                class="showcase-img"
+              />
+              <span class="zoom-hint">Tap to inspect</span>
+            </button>
+            <div class="showcase-body">
+              <h3>Local Wallpaper Gallery</h3>
+              <p>
+                Automatically synchronizes photos on your device using Android MediaStore and
+                ContentObserver while supporting Android 14+ Photo Picker.
+              </p>
+            </div>
+          </article>
+
+          <article class="glass-card showcase-card reveal">
+            <div class="showcase-badge-row">
+              <span class="chip-tag">Device Screenshot</span>
+              <span class="chip-meta">Themes &amp; Cache</span>
+            </div>
+            <button
+              type="button"
+              class="showcase-media-btn js-lightbox-trigger"
+              data-src="assets/screenshots/settings-theme.webp"
+              data-caption="Glassmorphism Settings — Switch Dark, Frosted Light, or System themes, trigger sync, inspect caches, and manage photo permissions."
+              aria-label="Inspect Glassmorphism Settings screenshot"
+            >
+              <img
+                src="assets/screenshots/settings-theme.webp"
+                alt="Lumina Wall Glassmorphism Settings screen"
+                width="540"
+                height="1200"
+                loading="lazy"
+                decoding="async"
+                class="showcase-img"
+              />
+              <span class="zoom-hint">Tap to inspect</span>
+            </button>
+            <div class="showcase-body">
+              <h3>Glassmorphism Settings</h3>
+              <p>
+                Switch between Dark, Frosted Light, and System themes, refresh sync status, monitor
+                thumbnail &amp; blur cache usage, and review privacy controls.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Interactive Blur Editor, Favorites & Theme Preview -->
+        <div class="studio-grid">
+          <div class="glass-card studio-panel reveal">
+            <div class="showcase-badge-row">
+              <span class="chip-tag chip-interactive">Interactive Studio</span>
+              <span class="chip-meta">Live Web Preview of BlurEditorScreen</span>
+            </div>
+            <h3>Blur Editor</h3>
+            <p class="studio-desc">
+              Test Lumina's blur-only workflow: scrub 0%–100% intensity, jump to presets, or
+              press-and-hold Compare Original before applying to Home or Lock screens.
+            </p>
+
+            <div class="blur-studio-layout">
+              <div class="blur-canvas-wrap">
+                <img
+                  src="assets/ambient-wallpaper.webp"
+                  alt="Lumina ambient wallpaper used in Blur Studio interactive preview"
+                  width="720"
+                  height="1560"
+                  loading="lazy"
+                  decoding="async"
+                  class="blur-canvas-img"
+                  id="blur-demo-img"
+                />
+                <div class="blur-canvas-overlay">
+                  <span class="blur-readout" id="blur-readout">Blur 22%</span>
+                  <button
+                    type="button"
+                    class="compare-pill"
+                    id="compare-original-btn"
+                    aria-label="Hold to compare original unblurred wallpaper"
+                  >
+                    Hold Original
+                  </button>
+                </div>
+              </div>
+
+              <div class="blur-controls">
+                <label for="blur-slider" class="control-label">
+                  <span>Blur Intensity</span>
+                  <strong id="blur-percent-value">22%</strong>
+                </label>
+                <input
+                  id="blur-slider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="22"
+                  class="glass-slider"
+                />
+
+                <div class="preset-row" role="group" aria-label="Blur intensity presets">
+                  <button type="button" class="preset-chip" data-blur="0">0%</button>
+                  <button type="button" class="preset-chip is-active" data-blur="22">Low</button>
+                  <button type="button" class="preset-chip" data-blur="48">Medium</button>
+                  <button type="button" class="preset-chip" data-blur="75">High</button>
+                  <button type="button" class="preset-chip" data-blur="100">Max</button>
+                </div>
+
+                <div class="target-row" role="group" aria-label="Wallpaper target screen">
+                  <button type="button" class="target-pill is-active" data-target="Home Screen">Home</button>
+                  <button type="button" class="target-pill" data-target="Lock Screen">Lock</button>
+                  <button type="button" class="target-pill" data-target="Home & Lock">Both</button>
+                </div>
+
+                <div class="blur-action-row">
+                  <button type="button" class="btn btn-glass btn-sm" id="blur-reset-btn">
+                    Reset
+                  </button>
+                  <span class="target-status" id="blur-target-status">Target: Home Screen</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card studio-panel reveal">
+            <div class="showcase-badge-row">
+              <span class="chip-tag chip-interactive">Interactive Preview</span>
+              <span class="chip-meta">Room Favorites + Material 3 Themes</span>
+            </div>
+            <h3>Favorite Wallpapers &amp; Theme Customization</h3>
+            <p class="studio-desc">
+              Toggle Dark Obsidian, Frosted Light, or System glass tokens and test instant Room-backed
+              favorite saving—matching Lumina's FavoriteGalleryScreen and LuminaTheme.
+            </p>
+
+            <div class="theme-switcher" role="group" aria-label="Preview application theme">
+              <button type="button" class="preset-chip is-active" data-preview-theme="dark">
+                Dark Obsidian
+              </button>
+              <button type="button" class="preset-chip" data-preview-theme="light">
+                Frosted Light
+              </button>
+              <button type="button" class="preset-chip" data-preview-theme="system">
+                System Contrast
+              </button>
+            </div>
+
+            <div class="theme-preview-stage is-dark" id="theme-preview-stage">
+              <div class="theme-preview-header">
+                <div>
+                  <strong>Saved Favorites</strong>
+                  <span id="favorite-counter">1 wallpaper pinned</span>
+                </div>
+                <span class="mini-pill" id="active-theme-label">Dark Mode</span>
+              </div>
+
+              <div class="favorite-cards-pair">
+                <div class="mini-wall-card">
+                  <img
+                    src="assets/ambient-wallpaper.webp"
+                    alt="Minimalist Glass Wave wallpaper preview"
+                    width="720"
+                    height="1560"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <button
+                    type="button"
+                    class="heart-toggle is-saved"
+                    aria-pressed="true"
+                    aria-label="Toggle favorite on Minimalist Glass Wave"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                  </button>
+                  <span class="mini-card-caption">Glass Horizon</span>
+                </div>
+
+                <div class="mini-wall-card">
+                  <img
+                    src="assets/screenshots/online-gallery.webp"
+                    alt="Curated Studio Desk wallpaper preview"
+                    width="540"
+                    height="1200"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <button
+                    type="button"
+                    class="heart-toggle"
+                    aria-pressed="false"
+                    aria-label="Toggle favorite on Curated Photography"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                  </button>
+                  <span class="mini-card-caption">Curated Feed</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verified Features Grid -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Capabilities</span>
+          <h2 class="section-title">Built Around Native Android Architecture</h2>
+          <p class="section-subtitle">
+            Every feature listed below is directly verified in Lumina Wall's Kotlin, Jetpack
+            Compose, Room, DataStore, and MediaStore source code.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+              </svg>
+            </div>
+            <h3>Curated Online Wallpapers</h3>
+            <p>
+              Browse high-resolution photography via Retrofit &amp; Moshi with infinite-scroll
+              pagination, keyword search, 10 categories, and Room offline cache fallback in v1.1.0.
+            </p>
+          </article>
+
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+            </div>
+            <h3>Local Photo Synchronization</h3>
+            <p>
+              Indexes device images via Android MediaStore and ContentObserver with Android 13/14+
+              permission support, Photo Picker access, and preserved grid scroll positions.
+            </p>
+          </article>
+
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                <path d="M2 17l10 5 10-5" />
+                <path d="M2 12l10 5 10-5" />
+              </svg>
+            </div>
+            <h3>Premium Glassmorphism UI</h3>
+            <p>
+              Translucent GlassPanel surfaces, gradient hairline borders, Space Grotesk + Plus Jakarta
+              Sans typography, and a floating pill navigation bar respecting system insets.
+            </p>
+          </article>
+
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            </div>
+            <h3>Dark, Frosted Light &amp; System Themes</h3>
+            <p>
+              Switch between Obsidian Dark (#090C12), Frosted Light, and System Default stored in
+              Jetpack DataStore with adaptive status and navigation bar contrast.
+            </p>
+          </article>
+
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+            </div>
+            <h3>Wallpaper Favorites</h3>
+            <p>
+              Pin local and online wallpapers in a local Room SQLite database synced across tabs via
+              Kotlin Flow, plus a Recently Viewed strip in v1.1.0.
+            </p>
+          </article>
+
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="4" />
+                <line x1="12" y1="3" x2="12" y2="5" />
+                <line x1="12" y1="19" x2="12" y2="21" />
+              </svg>
+            </div>
+            <h3>Blur Customization</h3>
+            <p>
+              Hardware-accelerated GPU RenderEffect on Android 12+ and O(1) Kotlin StackBlurProcessor
+              with presets, hold-to-compare Original, and non-destructive Pictures/Lumina export.
+            </p>
+          </article>
+
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18" />
+                <path d="M8 6V4h8v2" />
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+              </svg>
+            </div>
+            <h3>Cache Management</h3>
+            <p>
+              Monitor Coil thumbnail cache and BlurEngine preview LRU cache sizes in Settings and
+              clear cached data cleanly with confirmation safeguards.
+            </p>
+          </article>
+
+          <article class="glass-card feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </div>
+            <h3>On-Device Photo Privacy</h3>
+            <p>
+              Local scanning runs strictly on your device via MediaStore. Lumina never uploads your
+              personal photos and never overwrites original image files.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- What's New Section -->
+    <section class="section" id="whats-new">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Release Timeline</span>
+          <h2 class="section-title">What's New in Lumina Wall</h2>
+          <p class="section-subtitle">
+            Transparent tracking of both the currently published APK release and the newest features
+            ready in the codebase.
+          </p>
+        </div>
+
+        <div class="changelog-grid">
+          <article class="glass-card changelog-card reveal">
+            <div class="changelog-head">
+              <span class="version-pill version-upcoming">v1.1.0 • In Source Code</span>
+              <span class="chip-meta">versionCode 2</span>
+            </div>
+            <h3>Search, Categories, Zoom &amp; Offline Caching</h3>
+            <ul class="changelog-list">
+              <li>Online search bar with debounced lookup and 10 curated category filters.</li>
+              <li>Room v2 offline cache (<code>CachedOnlineDao</code>) with offline fallback banner.</li>
+              <li>Recently Viewed horizontal strip (20 latest wallpapers) on Favorites tab.</li>
+              <li>Full-screen pinch &amp; double-tap zoom, Details modal, and Download Original.</li>
+              <li>Newest / Oldest local sort toggle, onboarding dialog, and cache breakdown.</li>
+            </ul>
+            <a
+              href="https://github.com/exexevil/Lumina-wall/blob/main/CHANGELOG.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-link"
+            >
+              Read full CHANGELOG.md &rarr;
+            </a>
+          </article>
+
+          <article class="glass-card changelog-card reveal">
+            <div class="changelog-head">
+              <span class="version-pill version-live">v1.0 (tag v.01) • Live Release</span>
+              <span class="chip-meta">Published on GitHub</span>
+            </div>
+            <h3>Initial Public APK Release</h3>
+            <ul class="changelog-list">
+              <li>Obsidian Dark &amp; Frosted Light Glassmorphism UI built in Jetpack Compose.</li>
+              <li>Automatic local photo sync (<code>MediaStore</code> + <code>ContentObserver</code>) &amp; Photo Picker.</li>
+              <li>Curated Online gallery (Picsum Photos v2) with infinite-scroll pagination.</li>
+              <li>Dedicated Blur Studio (<code>RenderEffect</code> + <code>StackBlurProcessor</code>) and <code>Pictures/Lumina</code> export.</li>
+              <li>Home, Lock, and Both screen application via Android <code>WallpaperManager</code>.</li>
+            </ul>
+            <a
+              href="https://github.com/exexevil/Lumina-wall/releases/tag/v.01"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-link"
+            >
+              View v.01 GitHub Release &rarr;
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Section -->
+    <section class="section" id="download">
+      <div class="container">
+        <div class="glass-card download-card reveal">
+          <div class="download-main">
+            <div class="download-badge-row">
+              <span class="pill-badge">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="download-status-badge">Verified GitHub Release Asset</span>
+              </span>
+              <span class="chip-meta" id="download-version-tag">Tag: v.01 (Version 1.0)</span>
+            </div>
+
+            <h2 class="download-title">Download Lumina Wall for Android</h2>
+            <p class="download-description" id="download-description">
+              Install the verified APK directly on any Android 7.0+ device. Every release artifact
+              is built transparently via GitHub Actions and attached directly to GitHub Releases.
+            </p>
+
+            <div class="download-actions">
+              <a
+                href="https://github.com/exexevil/Lumina-wall/releases/download/v.01/WallpaperApp-v1.0.apk"
+                class="btn btn-primary btn-lg js-apk-download"
+                id="main-download-btn"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span id="main-download-label">Download WallpaperApp-v1.0.apk</span>
+              </a>
+
+              <a
+                href="https://github.com/exexevil/Lumina-wall/releases/tag/v.01"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-glass btn-lg"
+                id="release-page-link"
+              >
+                GitHub Release
+              </a>
+
+              <a
+                href="https://github.com/exexevil/Lumina-wall/blob/main/CHANGELOG.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-glass btn-lg"
+                id="release-notes-link"
+              >
+                Release Notes
+              </a>
+            </div>
+          </div>
+
+          <div class="compat-panel">
+            <h3>Android Compatibility</h3>
+            <dl class="compat-list">
+              <div class="compat-row">
+                <dt>Minimum OS</dt>
+                <dd>Android 7.0 (API 24)</dd>
+              </div>
+              <div class="compat-row">
+                <dt>Target SDK</dt>
+                <dd>Android 16 (API 36)</dd>
+              </div>
+              <div class="compat-row">
+                <dt>Package ID</dt>
+                <dd><code>com.aistudio.luminawall.qvxrkm</code></dd>
+              </div>
+              <div class="compat-row">
+                <dt>APK Size</dt>
+                <dd id="apk-size-value">20.2 MB</dd>
+              </div>
+              <div class="compat-row">
+                <dt>GPU Blur</dt>
+                <dd>RenderEffect (API 31+) / StackBlur</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand">
+          <img
+            src="assets/lumina-logo.webp"
+            alt="Lumina Wall logo"
+            class="brand-logo"
+            width="36"
+            height="36"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="brand-text">
+            <span class="brand-name">Lumina Wall</span>
+            <span class="brand-sub">Discover. Customize. Experience.</span>
+          </span>
+        </div>
+        <p class="footer-copy">
+          Modern Glassmorphism Android wallpaper selector featuring MediaStore photo sync,
+          curated online wallpapers, and real-time blur customization.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Project</h4>
+        <ul>
+          <li>
+            <a href="https://github.com/exexevil/Lumina-wall" target="_blank" rel="noopener noreferrer">
+              GitHub Repository
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/exexevil/Lumina-wall/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+              id="footer-release-link"
+            >
+              Latest Release
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/exexevil/Lumina-wall/blob/main/CHANGELOG.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Release Notes
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/exexevil/Lumina-wall/actions/workflows/android-apk-build.yml"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              APK Build Workflow
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Privacy &amp; Ownership</h4>
+        <p class="footer-privacy">
+          Personal photos stay strictly on your device via Android MediaStore—Lumina never uploads
+          or shares your local gallery. Online browsing uses public image APIs.
+        </p>
+        <p class="footer-legal">
+          &copy; 2026 Lumina Wall (exexevil). All rights reserved by the repository owner.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Accessible Screenshot Lightbox Modal -->
+  <div
+    class="lightbox"
+    id="screenshot-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-caption"
+    hidden
+  >
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox-dialog glass-card">
+      <button
+        type="button"
+        class="lightbox-close"
+        id="lightbox-close"
+        aria-label="Close screenshot preview"
+      >
+        &times;
+      </button>
+      <img id="lightbox-img" src="" alt="" class="lightbox-img" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+</body>
+</html>
