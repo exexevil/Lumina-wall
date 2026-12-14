@@ -240,7 +240,6 @@ Lumina processes local photos **strictly on your device**:
 No open-source `LICENSE` file is currently present in this repository. All rights are reserved by the repository owner until an explicit license is added.
 
 ## Repository Information
-
-- **Repository:** [https://github.com/exexevil/Lumina-wall](https://github.com/exexevil/Lumina-wall)
+- **Wabside** (https://exexevil.github.io/Lumina-wall/#features
 - **Package / Application ID:** `com.aistudio.luminawall.qvxrkm`
 - **Current Version:** `1.1.0` (`versionCode = 2`)
