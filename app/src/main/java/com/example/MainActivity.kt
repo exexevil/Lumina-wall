@@ -343,11 +343,19 @@ private fun LuminaApp(
 
   // Set wallpaper target modal triggered from long-press sheet
   pendingWallpaperItem?.let { item ->
+    var wasApplying by remember(item.id) { mutableStateOf(false) }
+    LaunchedEffect(isApplyingWallpaper) {
+      if (isApplyingWallpaper) {
+        wasApplying = true
+      } else if (wasApplying) {
+        wasApplying = false
+        pendingWallpaperItem = null
+      }
+    }
     WallpaperTargetSheet(
       isApplying = isApplyingWallpaper,
       onSelectTarget = { target ->
         galleryViewModel.applyWallpaper(item, target, blurMap[item.id] ?: 0)
-        pendingWallpaperItem = null
       },
       onDismiss = { pendingWallpaperItem = null },
     )

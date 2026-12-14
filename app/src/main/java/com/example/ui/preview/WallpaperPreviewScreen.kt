@@ -86,8 +86,18 @@ fun WallpaperPreviewScreen(
 ) {
   val context = LocalContext.current
   var showTargetSheet by remember { mutableStateOf(false) }
+  var wasApplying by remember { mutableStateOf(false) }
   var showChrome by remember { mutableStateOf(true) }
   var fallbackBlurredBitmap by remember { mutableStateOf<Bitmap?>(null) }
+
+  LaunchedEffect(isApplyingWallpaper) {
+    if (isApplyingWallpaper) {
+      wasApplying = true
+    } else if (wasApplying) {
+      wasApplying = false
+      showTargetSheet = false
+    }
+  }
 
   // On API < 31, compute a blurred preview bitmap via StackBlur if blurPercent > 0
   LaunchedEffect(item.uriString, blurPercent) {
@@ -359,10 +369,7 @@ fun WallpaperPreviewScreen(
   if (showTargetSheet) {
     WallpaperTargetSheet(
       isApplying = isApplyingWallpaper,
-      onSelectTarget = { target ->
-        onApplyWallpaper(target)
-        showTargetSheet = false
-      },
+      onSelectTarget = { target -> onApplyWallpaper(target) },
       onDismiss = { showTargetSheet = false },
     )
   }

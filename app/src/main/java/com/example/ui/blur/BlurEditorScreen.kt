@@ -79,13 +79,17 @@ fun BlurEditorScreen(
 ) {
   var isComparingOriginal by remember { mutableStateOf(false) }
   var showTargetSheet by remember { mutableStateOf(false) }
+  var wasApplying by remember { mutableStateOf(false) }
 
   val effectiveBlurPercent = if (isComparingOriginal) 0 else uiState.blurPercent
 
-  // Close sheet when applying finishes
+  // Dismiss sheet smoothly once applying completes
   LaunchedEffect(uiState.isApplyingWallpaper) {
-    if (!uiState.isApplyingWallpaper && showTargetSheet) {
-      // Keep sheet state controlled on action completion
+    if (uiState.isApplyingWallpaper) {
+      wasApplying = true
+    } else if (wasApplying) {
+      wasApplying = false
+      showTargetSheet = false
     }
   }
 
@@ -390,10 +394,7 @@ fun BlurEditorScreen(
   if (showTargetSheet) {
     WallpaperTargetSheet(
       isApplying = uiState.isApplyingWallpaper,
-      onSelectTarget = { target ->
-        onSetWallpaper(target)
-        showTargetSheet = false
-      },
+      onSelectTarget = { target -> onSetWallpaper(target) },
       onDismiss = { showTargetSheet = false },
     )
   }
