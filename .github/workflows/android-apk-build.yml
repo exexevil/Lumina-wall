@@ -1,0 +1,148 @@
+name: Android APK Build & Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  release:
+    types:
+      - published
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Build Wallpaper APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Android SDK components
+        id: cache_sdk
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.ANDROID_HOME }}/platforms/android-36*
+            ${{ env.ANDROID_HOME }}/build-tools/36.0.0
+          key: android-sdk-36.1-bt36.0.0
+
+      - name: Install Android SDK platform and build-tools
+        if: steps.cache_sdk.outputs.cache-hit != 'true'
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-36" "platforms;android-36.1" "build-tools;36.0.0"
+
+      - name: Set up Gradle & dependency cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission to Gradle wrapper
+        run: chmod +x gradlew
+
+      - name: Prepare debug keystore when absent
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Validate Gradle configuration
+        run: ./gradlew help --no-daemon
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Build Debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Build Release APK (when signing secrets are configured)
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "Release signing secrets detected; building signed Release APK."
+            KEYSTORE_TMP="$(mktemp /tmp/upload-keystore-XXXXXX.jks)"
+            trap 'rm -f "$KEYSTORE_TMP"' EXIT
+            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_TMP"
+            KEYSTORE_PATH="$KEYSTORE_TMP" ./gradlew :app:assembleRelease --no-daemon --stacktrace
+          else
+            echo "No release signing secrets configured; skipping Release APK and packaging Debug APK."
+          fi
+
+      - name: Verify and stage APK
+        id: verify_apk
+        run: |
+          mkdir -p dist
+          RELEASE_APK="app/build/outputs/apk/release/app-release.apk"
+          DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ -s "$RELEASE_APK" ]; then
+            SRC_APK="$RELEASE_APK"
+            BUILD_TYPE="release"
+          elif [ -s "$DEBUG_APK" ]; then
+            SRC_APK="$DEBUG_APK"
+            BUILD_TYPE="debug"
+          else
+            echo "::error::No non-empty APK was produced."
+            exit 1
+          fi
+
+          DEST_APK="dist/WallpaperApp-v1.0.apk"
+          cp "$SRC_APK" "$DEST_APK"
+
+          if [ ! -s "$DEST_APK" ]; then
+            echo "::error::Staged APK is missing or empty."
+            exit 1
+          fi
+
+          APK_BYTES=$(stat -c%s "$DEST_APK")
+          echo "Verified $BUILD_TYPE APK: $DEST_APK ($APK_BYTES bytes)"
+          echo "apk_path=$DEST_APK" >> "$GITHUB_OUTPUT"
+          echo "build_type=$BUILD_TYPE" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wallpaper-App-APK
+          path: ${{ steps.verify_apk.outputs.apk_path }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Attach APK to GitHub Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK_FILE="${{ steps.verify_apk.outputs.apk_path }}"
+          if [ ! -s "$APK_FILE" ]; then
+            echo "::error::Cannot attach missing or empty APK to release."
+            exit 1
+          fi
+          gh release upload "${{ github.event.release.tag_name }}" "$APK_FILE" --clobber
