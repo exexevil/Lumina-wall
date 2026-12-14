@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
@@ -59,6 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.core.LocalSortOrder
 import com.example.core.PhotoAccessLevel
 import com.example.core.PhotoPermissionHelper
 import com.example.core.WallpaperItem
@@ -72,6 +74,7 @@ fun LocalGalleryScreen(
   favoriteIds: Set<String>,
   gridState: LazyGridState,
   onPermissionResult: () -> Unit,
+  onToggleSortOrder: () -> Unit,
   onRefresh: () -> Unit,
   onPickedPhotos: (List<Uri>) -> Unit,
   onOpenPreview: (WallpaperItem) -> Unit,
@@ -112,12 +115,23 @@ fun LocalGalleryScreen(
           color = MaterialTheme.colorScheme.onBackground,
         )
         Spacer(modifier = Modifier.height(2.dp))
+        val sortSuffix =
+          if (syncState.items.isNotEmpty()) {
+            val label =
+              stringResource(
+                if (syncState.sortOrder == LocalSortOrder.NEWEST) R.string.local_sort_newest
+                else R.string.local_sort_oldest
+              )
+            " • $label"
+          } else {
+            ""
+          }
         Text(
           text =
             if (syncState.isSyncing && syncState.items.isEmpty()) {
               stringResource(R.string.local_syncing)
             } else {
-              stringResource(R.string.local_subtitle_count, syncState.items.size)
+              stringResource(R.string.local_subtitle_count, syncState.items.size) + sortSuffix
             },
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -126,6 +140,21 @@ fun LocalGalleryScreen(
 
       GlassPanel(shape = CircleShape, shadowElevation = 4.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+          IconButton(
+            onClick = onToggleSortOrder,
+            modifier = Modifier.size(48.dp).testTag("local_sort_button"),
+          ) {
+            Icon(
+              imageVector = Icons.AutoMirrored.Rounded.Sort,
+              contentDescription =
+                stringResource(
+                  if (syncState.sortOrder == LocalSortOrder.NEWEST) R.string.local_sort_oldest
+                  else R.string.local_sort_newest
+                ),
+              tint = MaterialTheme.colorScheme.onSurface,
+            )
+          }
+
           IconButton(
             onClick = {
               photoPickerLauncher.launch(

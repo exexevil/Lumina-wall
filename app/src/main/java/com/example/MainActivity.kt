@@ -11,7 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -42,12 +42,15 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.core.ThemeMode
 import com.example.core.WallpaperItem
+import com.example.core.WallpaperSource
 import com.example.ui.blur.BlurEditorScreen
 import com.example.ui.blur.BlurEditorViewModel
+import com.example.ui.components.FirstLaunchOnboardingDialog
 import com.example.ui.components.GlassBottomNavBar
 import com.example.ui.components.LuminaAmbientBackdrop
 import com.example.ui.components.MainTab
 import com.example.ui.components.PhotoActionsSheet
+import com.example.ui.components.WallpaperDetailsSheet
 import com.example.ui.components.WallpaperTargetSheet
 import com.example.ui.gallery.FavoriteGalleryScreen
 import com.example.ui.gallery.GalleryViewModel
@@ -62,10 +65,6 @@ import com.example.ui.theme.LuminaTheme
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    enableEdgeToEdge(
-      statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-      navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-    )
 
     val container = (application as LuminaApplication).container
 
@@ -74,11 +73,28 @@ class MainActivity : ComponentActivity() {
         viewModel(factory = SettingsViewModel.Factory(container))
       val userSettings by settingsViewModel.userSettings.collectAsStateWithLifecycle()
 
+      val isDark =
+        when (userSettings.themeMode) {
+          ThemeMode.DARK -> true
+          ThemeMode.LIGHT -> false
+          ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        }
+
+      LaunchedEffect(isDark) {
+        enableEdgeToEdge(
+          statusBarStyle =
+            if (isDark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+          navigationBarStyle =
+            if (isDark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+        )
+      }
+
       LuminaTheme(themeMode = userSettings.themeMode) {
         LuminaApp(
           container = container,
           settingsViewModel = settingsViewModel,
-          themeMode = userSettings.themeMode,
         )
       }
     }
@@ -89,7 +105,6 @@ class MainActivity : ComponentActivity() {
 private fun LuminaApp(
   container: AppContainer,
   settingsViewModel: SettingsViewModel,
-  themeMode: ThemeMode,
 ) {
   val galleryViewModel: GalleryViewModel =
     viewModel(factory = GalleryViewModel.Factory(container))
@@ -102,10 +117,12 @@ private fun LuminaApp(
   val onlineState by galleryViewModel.onlineState.collectAsStateWithLifecycle()
   val favorites by galleryViewModel.favorites.collectAsStateWithLifecycle()
   val favoriteIds by galleryViewModel.favoriteIds.collectAsStateWithLifecycle()
+  val recentlyViewed by galleryViewModel.recentlyViewed.collectAsStateWithLifecycle()
   val isApplyingWallpaper by galleryViewModel.isApplyingWallpaper.collectAsStateWithLifecycle()
+  val isDownloading by galleryViewModel.isDownloading.collectAsStateWithLifecycle()
   val blurMap by galleryViewModel.blurMap.collectAsStateWithLifecycle()
   val userSettings by settingsViewModel.userSettings.collectAsStateWithLifecycle()
-  val cacheBytes by settingsViewModel.cacheBytes.collectAsStateWithLifecycle()
+  val cacheStats by settingsViewModel.cacheStats.collectAsStateWithLifecycle()
 
   // Hoisted grid states to preserve exact scroll positions across tabs & previews
   val localGridState = rememberLazyGridState()
@@ -135,6 +152,7 @@ private fun LuminaApp(
   }
 
   var longPressedItem by remember { mutableStateOf<WallpaperItem?>(null) }
+  var detailsItem by remember { mutableStateOf<WallpaperItem?>(null) }
   var pendingWallpaperItem by remember { mutableStateOf<WallpaperItem?>(null) }
 
   val activeTab =
@@ -147,11 +165,13 @@ private fun LuminaApp(
     }
 
   val openPreview: (WallpaperItem) -> Unit = { item ->
+    galleryViewModel.recordRecentlyViewed(item)
     val encodedId = Uri.encode(item.id)
     navController.navigate("preview/$encodedId")
   }
 
   val openBlurEditor: (WallpaperItem) -> Unit = { item ->
+    galleryViewModel.recordRecentlyViewed(item)
     val encodedId = Uri.encode(item.id)
     navController.navigate("blur/$encodedId")
   }
@@ -170,6 +190,9 @@ private fun LuminaApp(
           favoriteIds = favoriteIds,
           gridState = onlineGridState,
           onEnsureLoaded = galleryViewModel::ensureOnlineLoaded,
+          onSearchQueryChanged = galleryViewModel::onSearchQueryChanged,
+          onSearchSubmit = galleryViewModel::submitOnlineSearch,
+          onSelectCategory = galleryViewModel::selectOnlineCategory,
           onRefresh = galleryViewModel::refreshOnlineGallery,
           onLoadMore = galleryViewModel::loadMoreOnline,
           onOpenPreview = openPreview,
@@ -184,6 +207,7 @@ private fun LuminaApp(
           favoriteIds = favoriteIds,
           gridState = localGridState,
           onPermissionResult = galleryViewModel::onPermissionUpdated,
+          onToggleSortOrder = galleryViewModel::toggleLocalSortOrder,
           onRefresh = galleryViewModel::refreshLocalGallery,
           onPickedPhotos = galleryViewModel::onPickedPhotos,
           onOpenPreview = openPreview,
@@ -195,6 +219,7 @@ private fun LuminaApp(
       composable(MainTab.FAVORITE.route) {
         FavoriteGalleryScreen(
           favorites = favorites,
+          recentlyViewed = recentlyViewed,
           gridState = favoriteGridState,
           onOpenPreview = openPreview,
           onLongPressItem = { longPressedItem = it },
@@ -206,11 +231,11 @@ private fun LuminaApp(
         SettingsScreen(
           userSettings = userSettings,
           syncState = localSyncState,
-          cacheBytes = cacheBytes,
+          cacheStats = cacheStats,
           onSelectTheme = settingsViewModel::setThemeMode,
           onRefreshSync = settingsViewModel::refreshLocalGallery,
           onClearCache = settingsViewModel::clearCache,
-          onRefreshCacheStats = settingsViewModel::refreshCacheSize,
+          onRefreshCacheStats = settingsViewModel::refreshCacheStats,
         )
       }
 
@@ -229,9 +254,11 @@ private fun LuminaApp(
             blurPercent = blurPercent,
             isFavorite = item.id in favoriteIds,
             isApplyingWallpaper = isApplyingWallpaper,
+            isDownloading = isDownloading,
             blurEngine = container.blurEngine,
             onBack = { navController.popBackStack() },
             onToggleFavorite = { galleryViewModel.toggleFavorite(item) },
+            onDownload = { galleryViewModel.downloadWallpaper(item) },
             onOpenBlurStudio = { openBlurEditor(item) },
             onApplyWallpaper = { target ->
               galleryViewModel.applyWallpaper(item, target, blurPercent)
@@ -328,6 +355,11 @@ private fun LuminaApp(
     }
   }
 
+  // First-launch onboarding dialog
+  if (!userSettings.hasCompletedOnboarding) {
+    FirstLaunchOnboardingDialog(onDismiss = settingsViewModel::completeOnboarding)
+  }
+
   // Long-press quick actions bottom sheet
   longPressedItem?.let { item ->
     PhotoActionsSheet(
@@ -335,10 +367,22 @@ private fun LuminaApp(
       isFavorite = item.id in favoriteIds,
       onPreview = { openPreview(item) },
       onCustomizeBlur = { openBlurEditor(item) },
+      onShowDetails = { detailsItem = item },
+      onDownload =
+        if (item.source == WallpaperSource.ONLINE) {
+          { galleryViewModel.downloadWallpaper(item) }
+        } else {
+          null
+        },
       onToggleFavorite = { galleryViewModel.toggleFavorite(item) },
       onSetWallpaper = { pendingWallpaperItem = item },
       onDismiss = { longPressedItem = null },
     )
+  }
+
+  // Details bottom sheet
+  detailsItem?.let { item ->
+    WallpaperDetailsSheet(item = item, onDismiss = { detailsItem = null })
   }
 
   // Set wallpaper target modal triggered from long-press sheet

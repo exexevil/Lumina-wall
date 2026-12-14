@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -38,8 +39,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -49,17 +55,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
+import com.example.blur.CacheStats
 import com.example.core.PhotoAccessLevel
 import com.example.core.ThemeMode
 import com.example.data.local.LocalSyncState
 import com.example.data.prefs.UserSettings
 import com.example.ui.components.GlassPanel
+import com.example.ui.theme.LocalGlassTokens
 
 @Composable
 fun SettingsScreen(
   userSettings: UserSettings,
   syncState: LocalSyncState,
-  cacheBytes: Long,
+  cacheStats: CacheStats,
   onSelectTheme: (ThemeMode) -> Unit,
   onRefreshSync: () -> Unit,
   onClearCache: () -> Unit,
@@ -67,6 +75,7 @@ fun SettingsScreen(
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
+  var showClearCacheDialog by remember { mutableStateOf(false) }
 
   LaunchedEffect(Unit) { onRefreshCacheStats() }
 
@@ -225,24 +234,38 @@ fun SettingsScreen(
         SettingsSectionHeader(stringResource(R.string.settings_storage_section))
         Spacer(modifier = Modifier.height(8.dp))
         GlassPanel(modifier = Modifier.fillMaxWidth()) {
-          Row(
-            modifier = Modifier.fillMaxWidth().padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Column(modifier = Modifier.weight(1f)) {
-              SettingsInfoRow(
-                icon = Icons.Rounded.CleaningServices,
-                title = stringResource(R.string.settings_cache_label),
-                subtitle = Formatter.formatShortFileSize(context, cacheBytes),
-              )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            OutlinedButton(
-              onClick = onClearCache,
-              shape = RoundedCornerShape(12.dp),
-              modifier = Modifier.height(44.dp).testTag("settings_clear_cache"),
+          Column(modifier = Modifier.fillMaxWidth().padding(18.dp)) {
+            CacheMetricRow(
+              label = stringResource(R.string.settings_cache_thumbnail),
+              value = Formatter.formatShortFileSize(context, cacheStats.thumbnailCacheBytes),
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            CacheMetricRow(
+              label = stringResource(R.string.settings_cache_blur),
+              value = Formatter.formatShortFileSize(context, cacheStats.blurCacheBytes),
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              verticalAlignment = Alignment.CenterVertically,
             ) {
-              Text(stringResource(R.string.settings_cache_clear))
+              Column(modifier = Modifier.weight(1f)) {
+                SettingsInfoRow(
+                  icon = Icons.Rounded.CleaningServices,
+                  title = stringResource(R.string.settings_cache_total),
+                  subtitle = Formatter.formatShortFileSize(context, cacheStats.totalBytes),
+                )
+              }
+              Spacer(modifier = Modifier.width(12.dp))
+              OutlinedButton(
+                onClick = { showClearCacheDialog = true },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.height(44.dp).testTag("settings_clear_cache"),
+              ) {
+                Text(stringResource(R.string.settings_cache_clear))
+              }
             }
           }
         }
@@ -265,12 +288,62 @@ fun SettingsScreen(
             SettingsInfoRow(
               icon = Icons.Rounded.Info,
               title = stringResource(R.string.settings_about_title),
-              subtitle = stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME),
+              subtitle =
+                stringResource(
+                  R.string.settings_about_version,
+                  BuildConfig.VERSION_NAME,
+                  BuildConfig.VERSION_CODE,
+                ),
             )
           }
         }
       }
     }
+  }
+
+  if (showClearCacheDialog) {
+    AlertDialog(
+      onDismissRequest = { showClearCacheDialog = false },
+      containerColor = LocalGlassTokens.current.glassElevated,
+      title = { Text(stringResource(R.string.settings_cache_confirm_title)) },
+      text = { Text(stringResource(R.string.settings_cache_confirm_body)) },
+      confirmButton = {
+        Button(
+          onClick = {
+            showClearCacheDialog = false
+            onClearCache()
+          },
+          modifier = Modifier.testTag("confirm_clear_cache_button"),
+        ) {
+          Text(stringResource(R.string.settings_cache_confirm_action))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showClearCacheDialog = false }) {
+          Text(stringResource(R.string.settings_cache_cancel))
+        }
+      },
+    )
+  }
+}
+
+@Composable
+private fun CacheMetricRow(label: String, value: String) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+      text = label,
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(
+      text = value,
+      style = MaterialTheme.typography.titleSmall,
+      color = MaterialTheme.colorScheme.onSurface,
+    )
   }
 }
 

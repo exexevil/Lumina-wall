@@ -25,6 +25,24 @@ enum class PhotoAccessLevel {
   DENIED,
 }
 
+enum class LocalSortOrder {
+  NEWEST,
+  OLDEST,
+}
+
+enum class OnlineCategory(val label: String, val query: String) {
+  ALL("All", ""),
+  NATURE("Nature", "nature"),
+  MOUNTAINS("Mountains", "mountains"),
+  LANDSCAPES("Landscapes", "landscape"),
+  ARCHITECTURE("Architecture", "architecture"),
+  ABSTRACT("Abstract", "abstract"),
+  MINIMAL("Minimal", "minimalist"),
+  SPACE("Space", "space galaxy"),
+  TECHNOLOGY("Technology", "technology cyber"),
+  PHOTOGRAPHY("Photography", "photography"),
+}
+
 @Immutable
 data class WallpaperItem(
   val id: String,
@@ -38,6 +56,7 @@ data class WallpaperItem(
   val sizeBytes: Long = 0L,
   val mimeType: String = "image/jpeg",
   val source: WallpaperSource,
+  val attributionUrl: String = "",
 )
 
 enum class BlurPreset(val percent: Int, val labelResKey: String) {

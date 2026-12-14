@@ -4,7 +4,25 @@ All notable changes to **Lumina** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.0] — Unreleased
+## [1.1.0] — 2026-12-13
+
+### Added
+- **Online Search & Categories:** Added a translucent search bar with live debounce and IME submit plus 10 category filter chips (`All`, `Nature`, `Mountains`, `Landscapes`, `Architecture`, `Abstract`, `Minimal`, `Space`, `Technology`, `Photography`) powered by the public Wallhaven v1 SFW API (`Retrofit` + `Moshi`) with Picsum Photos fallback.
+- **Offline Online-Gallery Cache:** Added `CachedOnlineEntity` / `CachedOnlineDao` in Room (`AppDatabase` v2 with `MIGRATION_1_2`) so previously loaded online categories display cleanly with an offline banner when offline.
+- **Recently Viewed Strip:** Added `RecentlyViewedRepository` (capped at the 20 latest entries) displayed as a horizontal strip above Saved Favorites.
+- **Local Gallery Sorting:** Added **Newest / Oldest** sort toggle in `LocalGalleryScreen` without re-scanning storage.
+- **Full-Screen Preview Enhancements:** Added pinch-to-zoom and double-tap zoom gestures, a **Wallpaper Details** modal sheet (resolution, file size, MIME format, source, attribution link), and **Download Original** saving to `Pictures/Lumina` for online wallpapers.
+- **First-Launch Onboarding:** Added a concise Glassmorphism welcome dialog (`hasCompletedOnboarding` persisted in DataStore).
+- **Storage & Cache Breakdown:** Settings now breaks down **Thumbnail Cache**, **Blur Cache**, and **Total Cache Usage** with a confirmation `AlertDialog` before clearing caches.
+
+### Changed
+- **Adaptive System Bar Contrast:** Switching between **Dark Obsidian**, **Frosted Light**, and **System** dynamically updates status and navigation bar icon contrast.
+- **Card Scrim & Haptics:** Strengthened bottom caption scrim contrast (`#CC06080E`) on wallpaper cards and added subtle haptic feedback on favorite toggles, blur presets, and reset actions.
+- **Coroutines Cancellation Safety:** Added `ensureActive()` checks in `BlurEngine` and job cancellation in `GalleryViewModel` when switching online search queries or categories rapidly.
+- **Dynamic CI Packaging:** Updated `.github/workflows/android-apk-build.yml` to derive `versionName` directly from `app/build.gradle.kts` (`WallpaperApp-v1.1.0.apk`).
+- **Version Bump:** Updated `versionCode = 2` and `versionName = "1.1.0"`.
+
+## [1.0] — Initial Baseline
 
 ### Added
 - **Glassmorphism UI System:** Dark Obsidian (`#090C12`) and Frosted Light themes with translucent `GlassPanel` surfaces, gradient hairline borders, ambient radial backdrop, floating navigation pill bar, and bundled `Space Grotesk` + `Plus Jakarta Sans` fonts.

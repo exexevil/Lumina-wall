@@ -55,6 +55,6 @@ The CI workflow at `.github/workflows/android-apk-build.yml` executes on:
 
 ### Workflow Outputs
 - **Artifact Name:** `Wallpaper-App-APK`
-- **Packaged Filename:** `dist/WallpaperApp-v1.0.apk` (30-day retention)
-- **Release Asset:** Automatically attached as `WallpaperApp-v1.0.apk` when triggered by a published GitHub Release.
+- **Packaged Filename:** `dist/WallpaperApp-v1.1.0.apk` (30-day retention; dynamically uses `versionName` from `app/build.gradle.kts`)
+- **Release Asset:** Automatically attached as `WallpaperApp-v1.1.0.apk` when triggered by a published GitHub Release.
 - **Release Secrets (Optional):** Configure `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` in repository secrets to produce a signed Release APK in CI; otherwise CI packages the Debug APK (`assembleDebug`).

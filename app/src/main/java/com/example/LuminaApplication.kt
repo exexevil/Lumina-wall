@@ -8,6 +8,7 @@ import coil.memory.MemoryCache
 import com.example.blur.BlurEngine
 import com.example.data.db.AppDatabase
 import com.example.data.db.FavoritesRepository
+import com.example.data.db.RecentlyViewedRepository
 import com.example.data.local.LocalSyncRepository
 import com.example.data.local.MediaStorePhotoSource
 import com.example.data.prefs.SettingsRepository
@@ -18,11 +19,12 @@ class AppContainer(application: Application) {
   private val database by lazy { AppDatabase.getInstance(application) }
   val settingsRepository by lazy { SettingsRepository(application) }
   val favoritesRepository by lazy { FavoritesRepository(database.favoriteDao()) }
+  val recentlyViewedRepository by lazy { RecentlyViewedRepository(database.recentlyViewedDao()) }
   private val mediaStorePhotoSource by lazy { MediaStorePhotoSource(application) }
   val localSyncRepository by lazy {
     LocalSyncRepository(application, mediaStorePhotoSource, settingsRepository)
   }
-  val onlineWallpaperRepository by lazy { OnlineWallpaperRepository() }
+  val onlineWallpaperRepository by lazy { OnlineWallpaperRepository(database.cachedOnlineDao()) }
   val blurEngine by lazy { BlurEngine(application) }
   val wallpaperApplier by lazy { WallpaperApplier(application, blurEngine) }
 }

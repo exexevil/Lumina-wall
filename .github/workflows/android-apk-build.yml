@@ -130,7 +130,11 @@ jobs:
             exit 1
           fi
 
-          DEST_APK="dist/WallpaperApp-v1.0.apk"
+          APP_VERSION=$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/' || true)
+          if [ -z "$APP_VERSION" ]; then
+            APP_VERSION="1.1.0"
+          fi
+          DEST_APK="dist/WallpaperApp-v${APP_VERSION}.apk"
           cp "$SRC_APK" "$DEST_APK"
 
           if [ ! -s "$DEST_APK" ]; then

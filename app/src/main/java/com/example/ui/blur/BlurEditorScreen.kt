@@ -54,8 +54,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -77,6 +79,7 @@ fun BlurEditorScreen(
   onSetWallpaper: (WallpaperTarget) -> Unit,
   onBack: () -> Unit,
 ) {
+  val haptics = LocalHapticFeedback.current
   var isComparingOriginal by remember { mutableStateOf(false) }
   var showTargetSheet by remember { mutableStateOf(false) }
   var wasApplying by remember { mutableStateOf(false) }
@@ -297,7 +300,10 @@ fun BlurEditorScreen(
               }
             FilterChip(
               selected = selected,
-              onClick = { onBlurChange(preset.percent) },
+              onClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onBlurChange(preset.percent)
+              },
               label = { Text(label, style = MaterialTheme.typography.labelMedium) },
               colors =
                 FilterChipDefaults.filterChipColors(
@@ -317,7 +323,10 @@ fun BlurEditorScreen(
           horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
           OutlinedButton(
-            onClick = onReset,
+            onClick = {
+              haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+              onReset()
+            },
             enabled = uiState.blurPercent > 0,
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.weight(1f).height(48.dp).testTag("blur_reset_button"),

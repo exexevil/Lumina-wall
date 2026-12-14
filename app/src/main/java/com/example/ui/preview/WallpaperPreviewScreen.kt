@@ -9,8 +9,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,8 +30,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.BrokenImage
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -44,18 +46,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,8 +74,10 @@ import coil.request.ImageRequest
 import com.example.R
 import com.example.blur.BlurEngine
 import com.example.core.WallpaperItem
+import com.example.core.WallpaperSource
 import com.example.core.WallpaperTarget
 import com.example.ui.components.GlassPanel
+import com.example.ui.components.WallpaperDetailsSheet
 import com.example.ui.components.WallpaperTargetSheet
 import com.example.ui.theme.RoseFavorite
 
@@ -78,17 +87,24 @@ fun WallpaperPreviewScreen(
   blurPercent: Int,
   isFavorite: Boolean,
   isApplyingWallpaper: Boolean,
+  isDownloading: Boolean,
   blurEngine: BlurEngine,
   onBack: () -> Unit,
   onToggleFavorite: () -> Unit,
+  onDownload: () -> Unit,
   onOpenBlurStudio: () -> Unit,
   onApplyWallpaper: (WallpaperTarget) -> Unit,
 ) {
   val context = LocalContext.current
+  val haptics = LocalHapticFeedback.current
   var showTargetSheet by remember { mutableStateOf(false) }
+  var showDetailsSheet by remember { mutableStateOf(false) }
   var wasApplying by remember { mutableStateOf(false) }
   var showChrome by remember { mutableStateOf(true) }
   var fallbackBlurredBitmap by remember { mutableStateOf<Bitmap?>(null) }
+
+  var zoomScale by remember { mutableFloatStateOf(1f) }
+  var panOffset by remember { mutableStateOf(Offset.Zero) }
 
   LaunchedEffect(isApplyingWallpaper) {
     if (isApplyingWallpaper) {
@@ -123,15 +139,42 @@ fun WallpaperPreviewScreen(
       Modifier
     }
 
+  val zoomModifier =
+    Modifier.graphicsLayer {
+      scaleX = zoomScale
+      scaleY = zoomScale
+      translationX = panOffset.x
+      translationY = panOffset.y
+    }
+
   Box(
     modifier =
       Modifier.fillMaxSize()
         .background(Color(0xFF06080D))
-        .clickable(
-          interactionSource = remember { MutableInteractionSource() },
-          indication = null,
-        ) {
-          showChrome = !showChrome
+        .pointerInput(Unit) {
+          detectTapGestures(
+            onTap = { showChrome = !showChrome },
+            onDoubleTap = {
+              if (zoomScale > 1.05f) {
+                zoomScale = 1f
+                panOffset = Offset.Zero
+              } else {
+                zoomScale = 2.2f
+              }
+            },
+          )
+        }
+        .pointerInput(Unit) {
+          detectTransformGestures { _, pan, zoom, _ ->
+            val nextScale = (zoomScale * zoom).coerceIn(1f, 3.5f)
+            zoomScale = nextScale
+            panOffset =
+              if (nextScale <= 1.01f) {
+                Offset.Zero
+              } else {
+                panOffset + pan
+              }
+          }
         }
   ) {
     val fallback = fallbackBlurredBitmap
@@ -140,7 +183,7 @@ fun WallpaperPreviewScreen(
         bitmap = fallback.asImageBitmap(),
         contentDescription = item.title,
         contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().then(zoomModifier),
       )
     } else {
       val request =
@@ -154,7 +197,7 @@ fun WallpaperPreviewScreen(
         model = request,
         contentDescription = item.title,
         contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxSize().then(blurModifier),
+        modifier = Modifier.fillMaxSize().then(zoomModifier).then(blurModifier),
       ) {
         when (painter.state) {
           is AsyncImagePainter.State.Success -> SubcomposeAsyncImageContent()
@@ -196,7 +239,7 @@ fun WallpaperPreviewScreen(
           .height(140.dp)
           .background(
             Brush.verticalGradient(
-              listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent)
+              listOf(Color.Black.copy(alpha = 0.58f), Color.Transparent)
             )
           )
     )
@@ -207,7 +250,7 @@ fun WallpaperPreviewScreen(
           .height(210.dp)
           .background(
             Brush.verticalGradient(
-              listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f))
+              listOf(Color.Transparent, Color.Black.copy(alpha = 0.74f))
             )
           )
     )
@@ -238,14 +281,14 @@ fun WallpaperPreviewScreen(
           }
         }
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(10.dp))
 
         GlassPanel(
           shape = RoundedCornerShape(20.dp),
           elevated = true,
           modifier = Modifier.weight(1f),
         ) {
-          Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+          Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Text(
               text = item.title,
               style = MaterialTheme.typography.titleSmall,
@@ -275,23 +318,58 @@ fun WallpaperPreviewScreen(
           }
         }
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(8.dp))
 
         GlassPanel(shape = CircleShape, elevated = true) {
-          IconButton(
-            onClick = onToggleFavorite,
-            modifier = Modifier.size(48.dp).testTag("preview_favorite_button"),
-          ) {
-            Icon(
-              imageVector =
-                if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-              contentDescription =
-                stringResource(
-                  if (isFavorite) R.string.preview_favorite_remove
-                  else R.string.preview_favorite_add
-                ),
-              tint = if (isFavorite) RoseFavorite else MaterialTheme.colorScheme.onSurface,
-            )
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            if (item.source == WallpaperSource.ONLINE) {
+              IconButton(
+                onClick = {
+                  haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                  onDownload()
+                },
+                enabled = !isDownloading,
+                modifier = Modifier.size(48.dp).testTag("preview_download_button"),
+              ) {
+                if (isDownloading) {
+                  CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                  Icon(
+                    imageVector = Icons.Rounded.Download,
+                    contentDescription = stringResource(R.string.preview_download),
+                  )
+                }
+              }
+            }
+
+            IconButton(
+              onClick = { showDetailsSheet = true },
+              modifier = Modifier.size(48.dp).testTag("preview_details_button"),
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.Info,
+                contentDescription = stringResource(R.string.preview_details),
+              )
+            }
+
+            IconButton(
+              onClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onToggleFavorite()
+              },
+              modifier = Modifier.size(48.dp).testTag("preview_favorite_button"),
+            ) {
+              Icon(
+                imageVector =
+                  if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                contentDescription =
+                  stringResource(
+                    if (isFavorite) R.string.preview_favorite_remove
+                    else R.string.preview_favorite_add
+                  ),
+                tint = if (isFavorite) RoseFavorite else MaterialTheme.colorScheme.onSurface,
+              )
+            }
           }
         }
       }
@@ -364,6 +442,10 @@ fun WallpaperPreviewScreen(
         }
       }
     }
+  }
+
+  if (showDetailsSheet) {
+    WallpaperDetailsSheet(item = item, onDismiss = { showDetailsSheet = false })
   }
 
   if (showTargetSheet) {

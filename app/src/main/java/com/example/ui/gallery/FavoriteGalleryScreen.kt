@@ -1,5 +1,7 @@
 package com.example.ui.gallery
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,11 +14,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material3.Icon
@@ -25,19 +31,26 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.R
 import com.example.core.WallpaperItem
 import com.example.ui.components.GlassPanel
 import com.example.ui.components.WallpaperGridCard
+import com.example.ui.theme.LocalGlassTokens
 import com.example.ui.theme.RoseFavorite
 
 @Composable
 fun FavoriteGalleryScreen(
   favorites: List<WallpaperItem>,
+  recentlyViewed: List<WallpaperItem>,
   gridState: LazyGridState,
   onOpenPreview: (WallpaperItem) -> Unit,
   onLongPressItem: (WallpaperItem) -> Unit,
@@ -56,6 +69,28 @@ fun FavoriteGalleryScreen(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
+    }
+
+    if (recentlyViewed.isNotEmpty()) {
+      Text(
+        text = stringResource(R.string.recent_title).uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+      )
+      LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth().testTag("recently_viewed_row"),
+      ) {
+        items(recentlyViewed, key = { "recent_${it.id}" }) { recent ->
+          RecentThumbnailChip(
+            item = recent,
+            onClick = { onOpenPreview(recent) },
+          )
+        }
+      }
+      Spacer(modifier = Modifier.height(6.dp))
     }
 
     if (favorites.isEmpty()) {
@@ -120,4 +155,26 @@ fun FavoriteGalleryScreen(
       }
     }
   }
+}
+
+@Composable
+private fun RecentThumbnailChip(
+  item: WallpaperItem,
+  onClick: () -> Unit,
+) {
+  val context = LocalContext.current
+  val tokens = LocalGlassTokens.current
+  val shape = RoundedCornerShape(16.dp)
+  AsyncImage(
+    model = ImageRequest.Builder(context).data(item.thumbnailUriString).crossfade(180).build(),
+    contentDescription = item.title,
+    contentScale = ContentScale.Crop,
+    modifier =
+      Modifier.width(72.dp)
+        .height(98.dp)
+        .clip(shape)
+        .border(1.dp, tokens.borderTop, shape)
+        .clickable(onClick = onClick)
+        .testTag("recent_item_${item.id}"),
+  )
 }

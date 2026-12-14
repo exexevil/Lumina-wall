@@ -1,10 +1,14 @@
 package com.example.ui.components
 
+import android.content.Intent
+import android.net.Uri
+import android.text.format.Formatter
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,27 +33,33 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -72,10 +82,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImagePainter
 import coil.compose.SubcomposeAsyncImage
 import coil.compose.SubcomposeAsyncImageContent
@@ -151,8 +163,8 @@ fun GlassPanel(
         .shadow(
           elevation = shadowElevation,
           shape = shape,
-          ambientColor = Color.Black.copy(alpha = 0.35f),
-          spotColor = Color.Black.copy(alpha = 0.35f),
+          ambientColor = Color.Black.copy(alpha = if (tokens.isDark) 0.35f else 0.12f),
+          spotColor = Color.Black.copy(alpha = if (tokens.isDark) 0.35f else 0.12f),
         )
         .clip(shape)
         .background(fill)
@@ -351,7 +363,7 @@ fun WallpaperGridCard(
             Icon(
               imageVector = Icons.Rounded.Wallpaper,
               contentDescription = null,
-              tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+              tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
               modifier = Modifier.size(32.dp),
             )
           }
@@ -359,28 +371,32 @@ fun WallpaperGridCard(
         else -> {
           Box(
             modifier =
-              Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f))
+              Modifier.fillMaxSize()
+                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
           )
         }
       }
     }
 
-    // Bottom glass gradient scrim for crisp contrast
+    // Bottom scrim for crisp white caption contrast regardless of theme
     Box(
       modifier =
         Modifier.align(Alignment.BottomCenter)
           .fillMaxWidth()
-          .height(76.dp)
+          .height(78.dp)
           .background(
             Brush.verticalGradient(
-              colors = listOf(Color.Transparent, tokens.scrimGradientEnd)
+              colors = listOf(Color.Transparent, Color(0xCC06080E))
             )
           )
     )
 
     // Favorite glass pill button (48dp touch target)
     IconButton(
-      onClick = onToggleFavorite,
+      onClick = {
+        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        onToggleFavorite()
+      },
       modifier =
         Modifier.align(Alignment.TopEnd)
           .padding(6.dp)
@@ -391,8 +407,8 @@ fun WallpaperGridCard(
         modifier =
           Modifier.size(34.dp)
             .clip(CircleShape)
-            .background(Color.Black.copy(alpha = 0.38f))
-            .border(0.75.dp, Color.White.copy(alpha = 0.24f), CircleShape),
+            .background(Color.Black.copy(alpha = 0.45f))
+            .border(0.75.dp, Color.White.copy(alpha = 0.28f), CircleShape),
         contentAlignment = Alignment.Center,
       ) {
         Icon(
@@ -402,13 +418,13 @@ fun WallpaperGridCard(
             stringResource(
               if (isFavorite) R.string.preview_favorite_remove else R.string.preview_favorite_add
             ),
-          tint = if (isFavorite) RoseFavorite else Color.White.copy(alpha = 0.9f),
+          tint = if (isFavorite) RoseFavorite else Color.White,
           modifier = Modifier.size(18.dp),
         )
       }
     }
 
-    // Subtle caption inside bottom scrim
+    // Subtle caption inside dark bottom scrim
     Column(
       modifier =
         Modifier.align(Alignment.BottomStart)
@@ -424,7 +440,7 @@ fun WallpaperGridCard(
               item.subtitle
             },
           style = MaterialTheme.typography.labelSmall,
-          color = Color.White.copy(alpha = 0.88f),
+          color = Color.White.copy(alpha = 0.92f),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
@@ -513,6 +529,8 @@ fun PhotoActionsSheet(
   isFavorite: Boolean,
   onPreview: () -> Unit,
   onCustomizeBlur: () -> Unit,
+  onShowDetails: () -> Unit,
+  onDownload: (() -> Unit)? = null,
   onToggleFavorite: () -> Unit,
   onSetWallpaper: () -> Unit,
   onDismiss: () -> Unit,
@@ -567,6 +585,28 @@ fun PhotoActionsSheet(
           onCustomizeBlur()
         },
       )
+      if (onDownload != null) {
+        Spacer(modifier = Modifier.height(10.dp))
+        SheetActionRow(
+          icon = Icons.Rounded.Download,
+          title = stringResource(R.string.action_download),
+          testTag = "sheet_action_download",
+          onClick = {
+            onDismiss()
+            onDownload()
+          },
+        )
+      }
+      Spacer(modifier = Modifier.height(10.dp))
+      SheetActionRow(
+        icon = Icons.Rounded.Info,
+        title = stringResource(R.string.action_details),
+        testTag = "sheet_action_details",
+        onClick = {
+          onDismiss()
+          onShowDetails()
+        },
+      )
       Spacer(modifier = Modifier.height(10.dp))
       SheetActionRow(
         icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
@@ -594,6 +634,211 @@ fun PhotoActionsSheet(
   }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WallpaperDetailsSheet(
+  item: WallpaperItem,
+  onDismiss: () -> Unit,
+) {
+  val context = LocalContext.current
+  val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  ModalBottomSheet(
+    onDismissRequest = onDismiss,
+    sheetState = sheetState,
+    containerColor = LocalGlassTokens.current.glassElevated,
+    contentColor = MaterialTheme.colorScheme.onSurface,
+    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+  ) {
+    Column(
+      modifier =
+        Modifier.fillMaxWidth()
+          .navigationBarsPadding()
+          .padding(horizontal = 24.dp)
+          .padding(bottom = 28.dp)
+    ) {
+      Text(
+        text = stringResource(R.string.preview_details),
+        style = MaterialTheme.typography.headlineSmall,
+      )
+      Spacer(modifier = Modifier.height(4.dp))
+      Text(
+        text = item.title,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Spacer(modifier = Modifier.height(16.dp))
+
+      if (item.width > 0 && item.height > 0) {
+        DetailRow(
+          label = stringResource(R.string.details_resolution_label),
+          value = "${item.width} × ${item.height} px",
+        )
+      }
+      if (item.sizeBytes > 0L) {
+        DetailRow(
+          label = stringResource(R.string.details_size_label),
+          value = Formatter.formatShortFileSize(context, item.sizeBytes),
+        )
+      }
+      if (item.mimeType.isNotBlank()) {
+        DetailRow(
+          label = stringResource(R.string.details_format_label),
+          value = item.mimeType.substringAfter('/').uppercase(),
+        )
+      }
+      DetailRow(
+        label = stringResource(R.string.details_source_label),
+        value =
+          stringResource(
+            if (item.source == WallpaperSource.LOCAL) R.string.details_source_local
+            else R.string.details_source_online
+          ),
+      )
+      if (item.subtitle.isNotBlank()) {
+        DetailRow(
+          label = stringResource(R.string.details_attribution_label),
+          value = item.subtitle,
+        )
+      }
+
+      if (item.attributionUrl.startsWith("http")) {
+        Spacer(modifier = Modifier.height(16.dp))
+        OutlinedButton(
+          onClick = {
+            runCatching {
+              context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.attributionUrl)))
+            }
+          },
+          shape = RoundedCornerShape(14.dp),
+          modifier = Modifier.fillMaxWidth().height(48.dp).testTag("details_open_source"),
+        ) {
+          Icon(
+            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(stringResource(R.string.details_open_source))
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun DetailRow(label: String, value: String) {
+  Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Text(
+        text = value,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+    }
+    Spacer(modifier = Modifier.height(8.dp))
+    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
+  }
+}
+
+@Composable
+fun FirstLaunchOnboardingDialog(
+  onDismiss: () -> Unit,
+) {
+  Dialog(onDismissRequest = onDismiss) {
+    GlassPanel(
+      elevated = true,
+      shape = RoundedCornerShape(28.dp),
+      shadowElevation = 24.dp,
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Column(
+        modifier = Modifier.fillMaxWidth().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+      ) {
+        Box(
+          modifier =
+            Modifier.size(72.dp)
+              .clip(RoundedCornerShape(20.dp))
+              .border(1.dp, LocalGlassTokens.current.borderTop, RoundedCornerShape(20.dp))
+        ) {
+          Image(
+            painter = painterResource(id = R.drawable.ic_lumina_foreground),
+            contentDescription = stringResource(R.string.app_name),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+          )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+          text = stringResource(R.string.onboarding_title),
+          style = MaterialTheme.typography.headlineSmall,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+          text = stringResource(R.string.onboarding_subtitle),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(18.dp))
+
+        OnboardingPoint(
+          icon = Icons.Rounded.PhotoLibrary,
+          text = stringResource(R.string.onboarding_point_local),
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        OnboardingPoint(
+          icon = Icons.Rounded.BlurOn,
+          text = stringResource(R.string.onboarding_point_blur),
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        OnboardingPoint(
+          icon = Icons.Rounded.Wallpaper,
+          text = stringResource(R.string.onboarding_point_apply),
+        )
+
+        Spacer(modifier = Modifier.height(22.dp))
+        Button(
+          onClick = onDismiss,
+          shape = RoundedCornerShape(16.dp),
+          modifier = Modifier.fillMaxWidth().height(50.dp).testTag("onboarding_get_started"),
+        ) {
+          Text(
+            text = stringResource(R.string.onboarding_cta),
+            style = MaterialTheme.typography.labelLarge,
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun OnboardingPoint(icon: ImageVector, text: String) {
+  Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+    Icon(
+      imageVector = icon,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.primary,
+      modifier = Modifier.padding(top = 2.dp).size(20.dp),
+    )
+    Spacer(modifier = Modifier.width(12.dp))
+    Text(
+      text = text,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurface,
+    )
+  }
+}
+
 @Composable
 private fun SheetActionRow(
   icon: ImageVector,
@@ -605,7 +850,7 @@ private fun SheetActionRow(
   Surface(
     onClick = onClick,
     shape = RoundedCornerShape(18.dp),
-    color = MaterialTheme.colorScheme.surface.copy(alpha = if (tokens.isDark) 0.55f else 0.75f),
+    color = MaterialTheme.colorScheme.surface.copy(alpha = if (tokens.isDark) 0.55f else 0.78f),
     modifier = Modifier.fillMaxWidth().testTag(testTag),
   ) {
     Row(

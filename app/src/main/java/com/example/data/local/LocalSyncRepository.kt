@@ -3,6 +3,7 @@ package com.example.data.local
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.example.core.LocalSortOrder
 import com.example.core.PhotoAccessLevel
 import com.example.core.PhotoPermissionHelper
 import com.example.core.WallpaperItem
@@ -18,6 +19,7 @@ data class LocalSyncState(
   val isSyncing: Boolean = false,
   val accessLevel: PhotoAccessLevel = PhotoAccessLevel.DENIED,
   val lastSyncMillis: Long = 0L,
+  val sortOrder: LocalSortOrder = LocalSortOrder.NEWEST,
   val errorMessage: String? = null,
 )
 
@@ -41,6 +43,7 @@ class LocalSyncRepository(
       _syncState.value.copy(
         isSyncing = true,
         accessLevel = access,
+        sortOrder = userSettings.localSortOrder,
         errorMessage = null,
         lastSyncMillis = userSettings.lastSyncEpochMillis,
       )
@@ -71,7 +74,7 @@ class LocalSyncRepository(
           settingsRepository.removePickedPhotoUri(stale)
         }
 
-        val merged = (pickedItems + mediaStoreItems).distinctBy { it.uriString }
+        val merged = sortItems((pickedItems + mediaStoreItems).distinctBy { it.uriString }, userSettings.localSortOrder)
         val now = System.currentTimeMillis()
         settingsRepository.updateLastSyncTime(now)
 
@@ -81,6 +84,7 @@ class LocalSyncRepository(
             isSyncing = false,
             accessLevel = access,
             lastSyncMillis = now,
+            sortOrder = userSettings.localSortOrder,
             errorMessage = null,
           )
       }
@@ -92,6 +96,25 @@ class LocalSyncRepository(
             errorMessage = error.localizedMessage ?: "Failed to scan local photos",
           )
       }
+  }
+
+  suspend fun setSortOrder(order: LocalSortOrder) {
+    settingsRepository.setLocalSortOrder(order)
+    val current = _syncState.value
+    if (current.sortOrder != order) {
+      _syncState.value =
+        current.copy(
+          sortOrder = order,
+          items = sortItems(current.items, order),
+        )
+    }
+  }
+
+  private fun sortItems(items: List<WallpaperItem>, order: LocalSortOrder): List<WallpaperItem> {
+    return when (order) {
+      LocalSortOrder.NEWEST -> items.sortedByDescending { it.dateAddedSeconds }
+      LocalSortOrder.OLDEST -> items.sortedBy { it.dateAddedSeconds }
+    }
   }
 
   suspend fun addPickedPhotos(uris: List<Uri>) {

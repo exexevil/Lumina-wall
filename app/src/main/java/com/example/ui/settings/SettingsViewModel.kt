@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.AppContainer
 import com.example.blur.BlurEngine
+import com.example.blur.CacheStats
 import com.example.core.ThemeMode
 import com.example.data.local.LocalSyncRepository
 import com.example.data.local.LocalSyncState
@@ -35,18 +36,22 @@ class SettingsViewModel(
 
   val localSyncState: StateFlow<LocalSyncState> = localSyncRepository.syncState
 
-  private val _cacheBytes = MutableStateFlow(0L)
-  val cacheBytes: StateFlow<Long> = _cacheBytes.asStateFlow()
+  private val _cacheStats = MutableStateFlow(CacheStats())
+  val cacheStats: StateFlow<CacheStats> = _cacheStats.asStateFlow()
 
   private val _events = MutableSharedFlow<String>()
   val events: SharedFlow<String> = _events.asSharedFlow()
 
   init {
-    refreshCacheSize()
+    refreshCacheStats()
   }
 
   fun setThemeMode(mode: ThemeMode) {
     viewModelScope.launch { settingsRepository.setThemeMode(mode) }
+  }
+
+  fun completeOnboarding() {
+    viewModelScope.launch { settingsRepository.setOnboardingCompleted(true) }
   }
 
   fun refreshLocalGallery() {
@@ -56,14 +61,14 @@ class SettingsViewModel(
     }
   }
 
-  fun refreshCacheSize() {
-    viewModelScope.launch { _cacheBytes.value = blurEngine.estimateCacheBytes() }
+  fun refreshCacheStats() {
+    viewModelScope.launch { _cacheStats.value = blurEngine.getCacheStats() }
   }
 
   fun clearCache() {
     viewModelScope.launch {
       blurEngine.clearCaches()
-      _cacheBytes.value = blurEngine.estimateCacheBytes()
+      _cacheStats.value = blurEngine.getCacheStats()
       _events.emit("Cache cleared")
     }
   }
