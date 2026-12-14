@@ -1,0 +1,8 @@
+{
+  "name": "Lumina",
+  "description": "Premium Glassmorphism Android wallpaper selector with automatic local MediaStore photo sync, curated online photography, and a high-performance blur engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

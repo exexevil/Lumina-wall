@@ -1,0 +1,113 @@
+<resources>
+    <string name="app_name">Lumina</string>
+
+    <!-- Navigation -->
+    <string name="nav_online">Online</string>
+    <string name="nav_local">Local</string>
+    <string name="nav_favorite">Favorite</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Local Gallery -->
+    <string name="local_title">Local Gallery</string>
+    <string name="local_subtitle_count">%1$d photos synced</string>
+    <string name="local_syncing">Syncing device photos…</string>
+    <string name="local_refresh">Refresh gallery</string>
+    <string name="local_pick_photos">Pick photos</string>
+    <string name="local_partial_access_banner">Showing selected photos only. Grant full access for live auto-sync.</string>
+    <string name="local_grant_full_access">Allow All</string>
+
+    <!-- Permissions & Empty States -->
+    <string name="permission_title">Sync Your Device Photos</string>
+    <string name="permission_body">Lumina automatically indexes local photos on your device so you can preview, blur, and set them as wallpapers. Your photos never leave your device.</string>
+    <string name="permission_grant_button">Allow Photo Access</string>
+    <string name="permission_use_picker_button">Choose Specific Photos</string>
+    <string name="permission_denied_title">Photo Access Needed</string>
+    <string name="permission_denied_body">Grant photo permission in Settings for automatic gallery sync, or select individual photos with the system picker.</string>
+    <string name="permission_open_settings">Open Settings</string>
+    <string name="empty_local_title">No Local Photos Found</string>
+    <string name="empty_local_body">Take a photo or save an image to your device, or pick one manually below.</string>
+
+    <!-- Online Gallery -->
+    <string name="online_title">Curated Online</string>
+    <string name="online_subtitle">High-resolution photography</string>
+    <string name="online_loading">Loading curated wallpapers…</string>
+    <string name="online_error_title">Unable to Reach Gallery</string>
+    <string name="online_error_body">Check your internet connection and tap retry to load online photography.</string>
+    <string name="online_retry">Retry</string>
+    <string name="online_load_more">Load More</string>
+    <string name="online_photo_by">by %1$s</string>
+
+    <!-- Favorites -->
+    <string name="favorite_title">Favorites</string>
+    <string name="favorite_subtitle_count">%1$d saved wallpapers</string>
+    <string name="empty_favorite_title">No Favorites Yet</string>
+    <string name="empty_favorite_body">Tap the heart on any local or online wallpaper to keep it here for quick access.</string>
+
+    <!-- Preview & Wallpaper -->
+    <string name="preview_blur_action">Blur Studio</string>
+    <string name="preview_set_wallpaper">Set Wallpaper</string>
+    <string name="preview_favorite_add">Add to Favorites</string>
+    <string name="preview_favorite_remove">Remove from Favorites</string>
+    <string name="preview_back">Back</string>
+    <string name="preview_info_resolution">%1$d × %2$d</string>
+    <string name="preview_load_error">This image could not be loaded or may have been deleted.</string>
+
+    <!-- Wallpaper Target Sheet -->
+    <string name="wallpaper_target_title">Set Wallpaper</string>
+    <string name="wallpaper_target_subtitle">Choose where to apply this wallpaper</string>
+    <string name="wallpaper_target_home">Home Screen</string>
+    <string name="wallpaper_target_lock">Lock Screen</string>
+    <string name="wallpaper_target_both">Home &amp; Lock Screens</string>
+    <string name="wallpaper_applying">Applying wallpaper…</string>
+    <string name="wallpaper_success">Wallpaper updated successfully</string>
+    <string name="wallpaper_error">Could not apply wallpaper: %1$s</string>
+
+    <!-- Blur Studio -->
+    <string name="blur_title">Blur Studio</string>
+    <string name="blur_intensity_label">Blur Intensity</string>
+    <string name="blur_preset_none">0%</string>
+    <string name="blur_preset_low">Low</string>
+    <string name="blur_preset_medium">Medium</string>
+    <string name="blur_preset_high">High</string>
+    <string name="blur_preset_max">Max</string>
+    <string name="blur_hold_compare">Original</string>
+    <string name="blur_reset">Reset</string>
+    <string name="blur_apply">Apply Blur</string>
+    <string name="blur_save_copy">Save Blurred Copy</string>
+    <string name="blur_set_wallpaper">Set as Wallpaper</string>
+    <string name="blur_saving">Saving blurred copy…</string>
+    <string name="blur_saved_success">Saved blurred copy to Pictures/Lumina</string>
+    <string name="blur_saved_error">Failed to save blurred copy: %1$s</string>
+    <string name="blur_applied_feedback">Blur intensity applied (%1$d%%)</string>
+
+    <!-- Actions Sheet -->
+    <string name="action_preview">Full-Screen Preview</string>
+    <string name="action_blur">Customize Blur</string>
+    <string name="action_favorite_add">Add to Favorites</string>
+    <string name="action_favorite_remove">Remove from Favorites</string>
+    <string name="action_set_wallpaper">Set as Wallpaper</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance_section">Appearance</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_theme_dark">Dark Obsidian</string>
+    <string name="settings_theme_light">Frosted Light</string>
+    <string name="settings_theme_system">System Default</string>
+    <string name="settings_sync_section">Photo Synchronization</string>
+    <string name="settings_sync_status">Sync Status</string>
+    <string name="settings_sync_now">Refresh Local Gallery</string>
+    <string name="settings_sync_last">Last synced: %1$s</string>
+    <string name="settings_sync_never">Not yet synced</string>
+    <string name="settings_permissions_label">Photo Permissions</string>
+    <string name="settings_permissions_manage">Manage</string>
+    <string name="settings_storage_section">Cache &amp; Storage</string>
+    <string name="settings_cache_label">Thumbnail &amp; Blur Cache</string>
+    <string name="settings_cache_clear">Clear Cache</string>
+    <string name="settings_cache_cleared">Cache cleared</string>
+    <string name="settings_privacy_section">Privacy &amp; About</string>
+    <string name="settings_privacy_title">On-Device Privacy</string>
+    <string name="settings_privacy_body">Local photo scanning runs exclusively on your device via Android MediaStore. Lumina never uploads or shares your personal photos.</string>
+    <string name="settings_about_title">About Lumina</string>
+    <string name="settings_about_version">Version %1$s</string>
+</resources>
